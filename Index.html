@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#EC0000">
+<title>Radar Bancos + IA</title>
+<style>
+:root{--bg:#f7f7f7;--navy:#202020;--ink:#242424;--muted:#737373;--line:#e8e8e8;--blue:#ec0000;--teal:#ec0000;--white:#fff;--red:#ec0000;--red-dark:#c90000}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.layout{min-height:100vh;display:grid;grid-template-columns:248px 1fr}.sidebar{background:var(--navy);color:#fff;padding:28px 18px;display:flex;flex-direction:column}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 40px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#ec0000,#b90000);display:grid;place-items:center;font-weight:900;font-size:19px}.brand strong{font-size:15px;letter-spacing:1.7px}.brand small{display:block;color:#91a1b9;font-size:9px;letter-spacing:2.2px;margin-top:4px}
+.label{font-size:9px;letter-spacing:1.8px;color:#8292aa;padding:0 11px 12px;font-weight:800}.nav{display:grid;gap:6px}.nav button{border:0;border-radius:10px;padding:13px 12px;text-align:left;background:transparent;color:#aab6c8;font-weight:650;cursor:pointer;font-size:13px}.nav button:hover,.nav button.active{background:#3a2020;color:white}.nav button.active:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:middle}
+.status{margin-top:auto;border-top:1px solid #454545;padding:18px 8px 0;font-size:11px;color:#dce5f1}.status small{display:block;color:#8494aa;margin-top:4px}
+main{min-width:0}.top{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}.crumb{font-size:12px;color:#8793a4}.crumb b{color:#263750}.actions{display:flex;gap:10px;align-items:center}.updated{font-size:10px;color:#8491a2}.refresh{border:1px solid var(--line);background:white;border-radius:9px;padding:8px 12px;cursor:pointer;color:#344966;font-size:17px}
+.mobile-nav{display:none}.hero{margin:25px 34px 0;border-radius:17px;padding:28px 32px;color:white;background:radial-gradient(circle at 85% 5%,#8e1515 0,transparent 30%),linear-gradient(110deg,#242424,#4a1717);display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:9px;letter-spacing:2px;color:#a8c1d5;font-weight:800}.eyebrow i{display:inline-block;width:7px;height:7px;background:#ff5555;border-radius:50%;margin-right:7px}.hero h1{font-size:clamp(26px,3vw,38px);margin:12px 0 7px;letter-spacing:-1.2px}.hero h1 em{font-style:normal;color:#ff7777}.hero p{font-size:12px;color:#c0cede;margin:0}.date{text-align:right;font-size:10px;color:#a9bbce}.date strong{display:block;color:white;font-size:18px;margin:6px 0}
+.content{padding:28px 34px 42px;max-width:1500px;margin:auto}.page{display:none}.page.active{display:block;animation:appear .2s ease}@keyframes appear{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:21px}.eyebrow2{font-size:9px;letter-spacing:1.7px;color:#8997a9;font-weight:800}.heading h2{font-size:25px;letter-spacing:-.7px;margin:7px 0 5px}.heading p{font-size:12px;color:var(--muted);margin:0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.metric,.card,.agenda,.op{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #1c2b4208}.metric{padding:18px 20px}.metric span{font-size:9px;color:#8794a6;letter-spacing:1.3px;font-weight:800}.metric strong{display:block;font-size:29px;margin:9px 0 4px}.metric small{font-size:10px;color:#8996a7}
+.subhead{display:flex;justify-content:space-between;align-items:center;margin:29px 0 13px}.subhead h3{font-size:17px;margin:5px 0}.linkbtn{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{padding:17px}.meta{display:flex;justify-content:space-between;gap:10px;font-size:9px;color:#8793a3}.tag{border-radius:20px;background:#fff0f0;color:#bd0000;padding:5px 8px;font-weight:750}.card h3{font-size:14px;line-height:1.45;margin:13px 0 8px}.card p,.news p{font-size:11px;line-height:1.6;color:#78869a;margin:0}.card a,.news a,.agenda a{display:inline-block;text-decoration:none;color:#d60000;font-size:10px;font-weight:750;margin-top:13px}
+.callout{margin-top:20px;border:1px solid #f2caca;background:#fff3f3;border-radius:12px;padding:17px;display:flex;gap:12px}.callout b{font-size:13px}.callout p{font-size:11px;color:#805050;line-height:1.6;margin:5px 0 0}
+.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:14px}.toolbar input{width:min(520px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:9px;font-size:12px}.toolbar small{color:#8793a3;font-size:10px}.list{display:grid;gap:10px}.news{display:grid;grid-template-columns:120px 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px}.news h3{font-size:14px;margin:0 0 7px;line-height:1.45}.news .meta{display:block}.news .tag{display:inline-block;margin-bottom:8px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.feature{border-radius:13px;padding:20px;min-height:205px}.feature:nth-child(1){background:#fff0f0}.feature:nth-child(2){background:#f4f1f1}.feature:nth-child(3){background:#f8eeee}.feature .symbol{font-size:24px}.feature small{display:block;font-size:9px;letter-spacing:1.4px;color:#71819c;font-weight:800;margin-top:17px}.feature h3{font-size:16px;margin:8px 0}.feature p{font-size:11px;color:#718096;line-height:1.6}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#7e8b9e}.legend span{display:flex;align-items:center;gap:5px}.dot{width:7px;height:7px;border-radius:50%;display:inline-block}.br{background:#20a77b}.us{background:#5378e7}.cn{background:#e5a047}
+.note{padding:12px 14px;border:1px solid #f1e5c8;background:#fff8e9;border-radius:10px;color:#8c754a;font-size:10px;line-height:1.6;margin-bottom:15px}.agenda-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.agenda{padding:19px}.agenda h3{font-size:15px;margin:0 0 4px}.agenda .sub{font-size:10px;color:#8a96a6}.agenda ul{padding:0;list-style:none;margin:14px 0}.agenda li{padding:9px 0;border-bottom:1px solid #eef1f5}.agenda li:last-child{border:0}.agenda li b{font-size:11px;display:block}.agenda li small{font-size:10px;color:#8b97a6}.agenda a{display:block;margin-top:9px}
+.impact{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.impact div{background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px}.impact b{font-size:12px}.impact p{font-size:10px;color:#7b899a;line-height:1.6;margin-bottom:0}
+.ops{display:grid;gap:12px}.op{padding:20px;display:flex;gap:17px}.num{font-size:23px;color:#b2c0d3;font-weight:850}.op small{font-size:9px;color:#8794a7;letter-spacing:1.5px;font-weight:800}.op h3{font-size:16px;margin:6px 0}.op p{font-size:11px;line-height:1.6;color:#78869a;margin:0}.disclaimer{font-size:10px;color:#8a96a6;line-height:1.6;margin-top:14px}
+footer{border-top:1px solid var(--line);padding:17px 34px;color:#95a0ae;font-size:9px;display:flex;justify-content:space-between;gap:10px}
+@media(max-width:1050px){.layout{grid-template-columns:215px 1fr}.cards,.features,.agenda-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:740px){.layout{display:block}.sidebar{display:none}.top{height:57px;padding:0 14px}.crumb{display:none}.mobile-nav{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:9px 12px;background:white;border-bottom:1px solid var(--line)}.mobile-nav button{flex:0 0 auto;border:0;background:#f5eeee;color:#6f5555;border-radius:8px;padding:9px 11px;font-size:10px;font-weight:700}.mobile-nav button.active{background:#a90000;color:white}.hero{margin:13px 12px 0;padding:22px 19px}.hero h1{font-size:26px}.hero p{font-size:10px;max-width:250px;line-height:1.5}.date{display:none}.content{padding:23px 12px 30px}.heading{display:block}.heading h2{font-size:22px}.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:1/-1}.cards,.features,.agenda-grid,.impact{grid-template-columns:1fr}.news{grid-template-columns:1fr;gap:8px}.toolbar{display:block}.toolbar input{width:100%}.toolbar small{display:block;margin-top:8px}.legend{margin-top:12px}footer{padding:16px 12px;display:block}footer span{display:block;margin:4px 0}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">R+</div><div><strong>RADAR</strong><small>BANCOS + IA</small></div></div>
+ <div class="label">INTELIGÊNCIA</div>
+ <nav class="nav">
+  <button class="active" data-page="overview">◫ &nbsp; Visão geral</button>
+  <button data-page="news">▤ &nbsp; Notícias</button>
+  <button data-page="innovation">✳ &nbsp; Produtos & IA</button>
+  <button data-page="agenda">▦ &nbsp; Agenda econômica</button>
+  <button data-page="tributaria">§ &nbsp; Reforma Tributária</button>
+  <button data-page="santander">⌁ &nbsp; Oportunidades Santander</button>
+ </nav>
+ <div class="status">● &nbsp; Radar ativo<small>Consulta automática ao abrir e a cada 30 minutos</small></div>
+</aside>
+<main>
+ <header class="top"><div class="crumb">Inteligência de mercado &nbsp;/&nbsp; <b id="crumb">Visão geral</b></div><div class="actions"><span class="updated" id="updated">Conectando às fontes…</span><button class="refresh" id="refresh" title="Atualizar notícias">↻</button></div></header>
+ <nav class="mobile-nav">
+  <button class="active" data-page="overview">Visão geral</button><button data-page="news">Notícias</button><button data-page="innovation">Produtos & IA</button><button data-page="agenda">Agenda econômica</button><button data-page="tributaria">Reforma Tributária</button><button data-page="santander">Santander</button>
+ </nav>
+ <section class="hero"><div><div class="eyebrow"><i></i> INTELLIGENCE PLATFORM · BRASIL</div><h1>Radar Bancos <em>+ IA</em></h1><p>Movimentos do mercado financeiro, inovação e oportunidades para o negócio.</p></div><div class="date">HOJE<strong id="today">—</strong>Horário de Brasília</div></section>
+ <div class="content">
+  <section class="page active" id="page-overview">
+   <div class="heading"><div><div class="eyebrow2">PANORAMA EXECUTIVO · 03 DEZ 2026</div><h2>Visão geral</h2><p>Os movimentos que merecem atenção no mercado financeiro e no ambiente regulatório.</p></div></div>
+   <div class="metrics"><div class="metric"><span>NOTÍCIAS CARREGADAS</span><strong id="count">—</strong><small>Resultados das fontes monitoradas</small></div><div class="metric"><span>REGIÕES</span><strong>03</strong><small>Brasil · Estados Unidos · China</small></div><div class="metric"><span>FOCO ESTRATÉGICO</span><strong>PJ</strong><small>Crédito · pagamentos · IA · produtividade</small></div></div>
+   <div class="subhead"><div><div class="eyebrow2">EM DESTAQUE</div><h3>Últimos movimentos</h3></div><button class="linkbtn" data-go="news">Ver todas →</button></div>
+   <div class="cards" id="featured"><div class="card">Buscando notícias públicas…</div></div>
+   <div class="callout"><div>✦</div><div><b>Leitura executiva desta edição</b><p>Três vetores merecem atenção: maior seletividade no crédito PJ, aceleração de experiências bancárias com IA e preparação operacional das empresas para a entrada da CBS/IBS em 2027. Cada notícia deve ser lida com seu impacto e uma hipótese de ação para o Santander.</p></div></div>
+  </section>
+  <section class="page" id="page-news">
+   <div class="heading"><div><div class="eyebrow2">MERCADO FINANCEIRO</div><h2>Notícias</h2><p>Bancos, reguladores, pagamentos e infraestrutura financeira.</p></div></div>
+   <div class="toolbar"><input id="search" type="search" placeholder="Buscar banco, assunto ou palavra-chave…"><small id="counter"></small></div>
+   <div class="list" id="newsList"><div class="card">Carregando…</div></div>
+  </section>
+  <section class="page" id="page-innovation">
+   <div class="heading"><div><div class="eyebrow2">INOVAÇÃO</div><h2>Produtos & IA</h2><p>Novas experiências, modelos de negócio e tecnologias aplicadas ao setor.</p></div></div>
+   <div class="features">
+    <article class="feature"><div class="symbol">✳</div><small>INTELIGÊNCIA ARTIFICIAL</small><h3>IA generativa e agentes</h3><p>Copilotos, atendimento inteligente, automação e agentes que apoiam jornadas bancárias.</p></article>
+    <article class="feature"><div class="symbol">◈</div><small>CRÉDITO</small><h3>Crédito contextual</h3><p>Ofertas apoiadas em fluxo de caixa, recebíveis, comportamento transacional e risco.</p></article>
+    <article class="feature"><div class="symbol">⌁</div><small>PAGAMENTOS</small><h3>Nova infraestrutura</h3><p>Pix, Open Finance, duplicatas escriturais e comércio agêntico.</p></article>
+   </div>
+   <div class="subhead"><div><div class="eyebrow2">SINAIS DO MERCADO</div><h3>Notícias de inovação</h3></div></div><div class="list" id="innovationList"><div class="card">Carregando…</div></div>
+  </section>
+  <section class="page" id="page-agenda">
+   <div class="heading"><div><div class="eyebrow2">MACROECONOMIA</div><h2>Agenda econômica</h2><p>Indicadores que podem mexer com juros, câmbio, crédito e atividade.</p></div><div class="legend"><span><i class="dot br"></i> Brasil</span><span><i class="dot us"></i> FED / EUA</span><span><i class="dot cn"></i> China</span></div></div>
+   <div class="note"><b>Importante:</b> esta aba reúne os principais eventos e links oficiais. Consulte os calendários originais para confirmar datas e horários; os calendários não são inferidos nem inventados por este painel.</div>
+   <div class="agenda-grid">
+    <article class="agenda"><h3>🇧🇷 Brasil</h3><div class="sub">Banco Central · IBGE · FGV</div><ul><li><b>Copom · 8 e 9/dez</b><small>Reunião de política monetária; ata em 15/dez</small></li><li><b>IBC-Br · 11/dez</b><small>Referência outubro/2026 · divulgação prevista às 12h</small></li><li><b>Relatório Focus · 7 e 14/dez</b><small>Projeções semanais do mercado</small></li><li><b>IPCA e IPCA-15</b><small>Inflação oficial e prévia · conferir calendário IBGE</small></li><li><b>Varejo, serviços e indústria</b><small>Indicadores de atividade do IBGE</small></li></ul><a href="https://www.bcb.gov.br/acessoinformacao/calendariobc" target="_blank" rel="noopener">Calendário oficial do BC ↗</a><a href="https://www.ibge.gov.br/calendario-de-divulgacoes-novoportal.html" target="_blank" rel="noopener">Calendário IBGE ↗</a></article>
+    <article class="agenda"><h3>🇺🇸 Estados Unidos</h3><div class="sub">Federal Reserve · BLS · BEA</div><ul><li><b>FOMC / Fed Funds</b><small>Decisão de juros e ata</small></li><li><b>Payroll e desemprego</b><small>Mercado de trabalho</small></li><li><b>CPI / PCE</b><small>Inflação ao consumidor</small></li><li><b>PIB e consumo</b><small>Atividade e demanda</small></li><li><b>Retail Sales</b><small>Vendas no varejo</small></li></ul><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Calendário FOMC ↗</a><a href="https://www.bls.gov/schedule/news_release/" target="_blank" rel="noopener">Calendário BLS ↗</a></article>
+    <article class="agenda"><h3>🇨🇳 China</h3><div class="sub">NBS · PBoC · Customs</div><ul><li><b>PMI oficial e Caixin</b><small>Atividade industrial e serviços</small></li><li><b>CPI / PPI</b><small>Inflação ao consumidor e produtor</small></li><li><b>Produção industrial</b><small>Ritmo da indústria</small></li><li><b>Vendas no varejo</b><small>Consumo doméstico</small></li><li><b>Comércio exterior</b><small>Exportações e importações</small></li></ul><a href="https://www.stats.gov.cn/english/PressRelease/" target="_blank" rel="noopener">Divulgações NBS ↗</a><a href="https://www.pbc.gov.cn/en/3688006/index.html" target="_blank" rel="noopener">Banco Popular da China ↗</a></article>
+   </div>
+   <div class="subhead"><div><div class="eyebrow2">LEITURA PARA O NEGÓCIO</div><h3>Por que acompanhar</h3></div></div>
+   <div class="impact"><div><b>Juros e funding</b><p>Selic e Fed Funds afetam custo de captação, preço do crédito e apetite a risco.</p></div><div><b>Atividade e demanda</b><p>PIB, PMI, varejo e produção ajudam a antecipar necessidade de capital de giro.</p></div><div><b>Inflação e câmbio</b><p>Pressões de custos impactam margens, fluxo de caixa e capacidade de pagamento.</p></div></div>
+  </section>
+  <section class="page" id="page-tributaria">
+   <div class="heading"><div><div class="eyebrow2">ESPECIAL · ATUALIZAÇÃO 03/12/2026</div><h2>Reforma Tributária</h2><p>O que muda para as empresas, o que acompanhar e onde podem surgir oportunidades para o Santander PJ.</p></div></div>
+   <div class="note"><b>Leitura importante:</b> a transição é gradual. Em 2026, o foco é adaptação de sistemas, documentos fiscais e testes; a partir de 2027 começa a substituição de PIS/Cofins pela CBS, enquanto IBS e demais mudanças seguem o cronograma legal até 2033. A aplicação concreta depende do regime tributário, atividade e operação de cada empresa.</div>
+   <div class="subhead"><div><div class="eyebrow2">ATUALIZAÇÃO REGULATÓRIA</div><h3>O que aconteceu agora</h3></div></div>
+   <div class="cards">
+    <article class="card"><div class="meta"><span class="tag">02 DEZ · OFICIAL</span><span>Receita Federal</span></div><h3>Regulamentos da CBS e do IBS foram aperfeiçoados</h3><p>Decreto nº 13.194/2026 e Resolução CGIBS nº 23/2026 detalham regras operacionais, documentos fiscais, antecipações, créditos, regimes específicos e aspectos dos serviços financeiros. O texto também prevê disciplina para substituição de documentos fiscais emitidos com erro.</p><a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/mf-e-cgibs-aperfeicoam-regulamento-da-cbs-e-do-ibs-para-ampliar-seguranca-juridica-e-facilitar-implementacao-da-reforma-tributaria/" target="_blank" rel="noopener">Comunicado oficial ↗</a></article>
+    <article class="card"><div class="meta"><span class="tag">24 NOV · OFICIAL</span><span>Simples Nacional</span></div><h3>Novas regras para a transição do Simples</h3><p>A Resolução CGSN nº 196/2026 atualiza procedimentos de declaração, apuração de receitas e repartição dos tributos. As regras relativas ao IBS e à CBS para optantes do Simples produzem efeitos a partir de 1º de janeiro de 2027.</p><a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/novembro/comite-gestor-do-simples-nacional-publica-novas-regras-para-o-simples-nacional-e-para-a-transicao-da-reforma-tributaria/" target="_blank" rel="noopener">Comunicado oficial ↗</a></article>
+    <article class="card"><div class="meta"><span class="tag">TRANSIÇÃO</span><span>Documentos fiscais</span></div><h3>Empresas precisam preparar sistemas e cadastros</h3><p>O cronograma oficial de documentos fiscais eletrônicos exige atenção a leiautes, campos, parametrizações e integração entre ERP, faturamento e contabilidade. O impacto operacional pode variar por setor e tipo de documento.</p><a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/julho/receita-federal-e-comite-gestor-do-ibs-publicam-o-cronograma-de-implementacao-dos-documentos-fiscais-eletronicos-da-reforma-tributaria-do-consumo" target="_blank" rel="noopener">Cronograma oficial ↗</a></article>
+   </div>
+   <div class="subhead"><div><div class="eyebrow2">GUIA PARA EMPRESAS</div><h3>O que o gerente PJ deve saber</h3></div></div>
+   <div class="ops">
+    <article class="op"><div class="num">01</div><div><small>REGIME TRIBUTÁRIO</small><h3>Simples, lucro presumido e lucro real não terão necessariamente o mesmo efeito</h3><p>A apropriação e o repasse de créditos de IBS/CBS dependem das regras legais, do regime escolhido e da natureza da operação. No Simples, a empresa pode avaliar o recolhimento dos novos tributos dentro ou fora do regime, observadas as regras e prazos aplicáveis. Não prometer crédito tributário sem validar o enquadramento com a contabilidade.</p></div></article>
+    <article class="op"><div class="num">02</div><div><small>FLUXO DE CAIXA</small><h3>Capital de giro pode ser pressionado pela adaptação</h3><p>Parametrização de ERP, revisão de preço, contratos, emissão fiscal e gestão de créditos podem gerar custos e descasamentos temporários. Mapear necessidade de caixa por segmento e calendário de implantação.</p></div></article>
+    <article class="op"><div class="num">03</div><div><small>CRÉDITOS TRIBUTÁRIOS</small><h3>Qualidade documental será ainda mais relevante</h3><p>Crédito não é automático para toda despesa ou empresa. Depende da operação, documentação fiscal, regime e requisitos legais. Acompanhar notas, conciliações e correções pode reduzir erros e atrasos no aproveitamento.</p></div></article>
+   </div>
+   <div class="subhead"><div><div class="eyebrow2">OPORTUNIDADES SANTANDER PJ</div><h3>Como transformar o tema em conversa comercial</h3></div></div>
+   <div class="impact"><div><b>Diagnóstico de caixa</b><p>Oferecer conversa consultiva sobre custos de adaptação, sazonalidade e necessidade de capital de giro; avaliar Limite da Conta e crédito parcelado conforme capacidade de pagamento.</p></div><div><b>Recebíveis e pagamentos</b><p>Revisar fluxo de recebimentos, prazo de clientes e fornecedores, adquirência e antecipação para apoiar a gestão de liquidez durante a transição.</p></div><div><b>Segmentação inteligente</b><p>Priorizar empresas por regime tributário, setor, complexidade operacional e intensidade de investimentos em sistemas, sem presumir impacto fiscal uniforme.</p></div></div>
+   <p class="disclaimer">Conteúdo informativo, não constitui orientação tributária ou contábil. A análise de créditos, alíquotas e impactos deve ser validada conforme a legislação vigente e a situação de cada contribuinte.</p>
+  </section>
+  <section class="page" id="page-santander">
+   <div class="heading"><div><div class="eyebrow2">APLICAÇÃO ESTRATÉGICA</div><h2>Oportunidades Santander</h2><p>Transformar sinais externos em hipóteses para o negócio PJ.</p></div></div>
+   <div class="ops">
+    <article class="op"><div class="num">01</div><div><small>CRÉDITO PJ</small><h3>Limite da Conta inteligente</h3><p>Usar sinais transacionais e comportamento de utilização para identificar clientes que precisam de liquidez, com alternativas de recomposição e parcelamento adequadas ao perfil.</p></div></article>
+    <article class="op"><div class="num">02</div><div><small>PRODUTIVIDADE COMERCIAL</small><h3>Copiloto de oportunidades para gerentes</h3><p>Consolidar dados de relacionamento, fluxo de caixa e eventos externos para sugerir a próxima melhor oferta e apoiar a preparação de visitas.</p></div></article>
+    <article class="op"><div class="num">03</div><div><small>ANTECIPAÇÃO E RECEBÍVEIS</small><h3>Crédito conectado à movimentação</h3><p>Explorar sinais de recebíveis, duplicatas e pagamentos para estruturar ofertas oportunas e melhorar a visão de risco.</p></div></article>
+    <article class="op"><div class="num">04</div><div><small>REFORMA TRIBUTÁRIA</small><h3>Radar de prontidão tributária PJ</h3><p>Identificar clientes por setor, porte e regime tributário para iniciar conversas sobre adaptação de sistemas, documentação fiscal e planejamento de caixa. Direcionar dúvidas técnicas para contador ou especialista tributário; o banco atua na solução financeira, não na interpretação fiscal.</p></div></article>
+   </div><p class="disclaimer">As oportunidades são hipóteses estratégicas para avaliação. Não representam produtos aprovados ou compromissos do Santander.</p>
+  </section>
+ </div>
+ <footer><b>RADAR BANCOS + IA</b><span>Fontes públicas · Consulta automática no navegador · Agenda com links oficiais</span></footer>
+</main>
+</div>
+<script>
+(function(){
+ const names={overview:"Visão geral",news:"Notícias",innovation:"Produtos & IA",agenda:"Agenda econômica",tributaria:"Reforma Tributária",santander:"Oportunidades Santander"};
+ const buttons=[...document.querySelectorAll("[data-page]")];
+ function go(page){if(!names[page])page="overview";document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));buttons.forEach(b=>b.classList.toggle("active",b.dataset.page===page));document.getElementById("crumb").textContent=names[page];window.scrollTo({top:0,behavior:"smooth"});}
+ buttons.forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+ document.getElementById("today").textContent=new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"long",year:"numeric",timeZone:"America/Sao_Paulo"}).format(new Date());
+ const feeds=[
+  ["Bancos Brasil","https://news.google.com/rss/search?q=(Santander+OR+Ita%C3%BA+OR+Bradesco+OR+Banco+do+Brasil+OR+Caixa+OR+Nubank+OR+BTG+OR+Inter+OR+C6)+bancos&hl=pt-BR&gl=BR&ceid=BR:pt-419"],
+  ["Crédito PJ e risco","https://news.google.com/rss/search?q=cr%C3%A9dito+PJ+empresas+inadimpl%C3%AAncia+receb%C3%ADveis+capital+de+giro+Brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419"],
+  ["Pagamentos e infraestrutura","https://news.google.com/rss/search?q=Pix+Open+Finance+B3+stablecoin+pagamentos+Brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419"],
+  ["IA no setor financeiro","https://news.google.com/rss/search?q=IA+intelig%C3%AAncia+artificial+agentes+bancos+fintech+Brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419"],
+  ["Reforma Tributária","https://news.google.com/rss/search?q=reforma+tribut%C3%A1ria+IBS+CBS+empresas+Receita+Federal&hl=pt-BR&gl=BR&ceid=BR:pt-419"],
+  ["FED e economia EUA","https://news.google.com/rss/search?q=Federal+Reserve+Fed+inflation+interest+rates&hl=en-US&gl=US&ceid=US:en"],
+  ["China economia","https://news.google.com/rss/search?q=China+economy+PBOC+economic+indicators&hl=en-US&gl=US&ceid=US:en"]
+ ];
+ const editorial=[
+  {category:"Regulação · Reforma Tributária",title:"MF e CGIBS aperfeiçoam os regulamentos da CBS e do IBS",description:"Atualização oficial de 2/12/2026: Decreto 13.194/2026 e Resolução CGIBS 23/2026 detalham documentos fiscais, antecipações, correção de notas, créditos, regimes específicos e regras relacionadas a serviços financeiros. Impacto PJ: aumenta a necessidade de adequação fiscal e de sistemas. Oportunidade: mapear clientes com investimento e possível necessidade de capital de giro para a transição.",link:"https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/mf-e-cgibs-aperfeicoam-regulamento-da-cbs-e-do-ibs-para-ampliar-seguranca-juridica-e-facilitar-implementacao-da-reforma-tributaria/",date:"02/12/2026",published:Date.parse("2026-12-02T17:32:00-03:00")},
+  {category:"Risco · Crédito PJ",title:"Banco Central alerta para maior pressão financeira e riscos de crédito",description:"A ata do Comef destacou condições financeiras globais mais restritivas e sinais de maior fragilidade em parte das empresas, especialmente MPMEs. Impacto PJ: reforça a importância de monitorar fluxo de caixa, concentração de recebíveis e comprometimento financeiro. Oportunidade: priorizar gestão preventiva, revisão de limites e soluções de reorganização de dívida adequadas ao risco.",link:"https://economia.uol.com.br/noticias/redacao/2026/12/02/bc-alerta-para-aperto-financeiro-global-e-renda-recorde-comprometida.ghtm",date:"02/12/2026",published:Date.parse("2026-12-02T12:00:00-03:00")},
+  {category:"Pagamentos · Ativos digitais",title:"B3 e bancos, incluindo Santander, desenvolvem stablecoin em reais",description:"A Open BRL pretende criar infraestrutura compartilhada para liquidação e transferência de valores, com previsão de disponibilidade no 1º trimestre de 2027. Impacto: avanço da interoperabilidade e de novos trilhos de pagamentos. Oportunidade: acompanhar casos de uso em tesouraria PJ, liquidação, conciliação e pagamentos corporativos; ainda é projeto em desenvolvimento, não produto disponível ao cliente.",link:"https://c-level.folha.uol.com.br/financas/2026/11/b3-fecha-acordo-com-bancos-para-criar-stablecoin-em-reais.shtml",date:"28/11/2026",published:Date.parse("2026-11-28T12:00:00-03:00")},
+  {category:"Concorrência · IA",title:"Itaú amplia estratégia conversacional com IA generativa",description:"A experiência ia.i busca levar interação em linguagem natural a produtos e serviços bancários, integrando orientação e jornadas transacionais. Impacto competitivo: eleva a expectativa de atendimento contextual e resolução dentro do canal digital. Oportunidade Santander: acelerar copilotos para gerentes, preparação de visitas e recomendações contextualizadas para clientes PJ.",link:"https://www.itau.com.br/relacoes-com-investidores/noticias/itau-unibanco-lanca-ia-i-nova-experiencia-conversacional-que-levara-a-ia-generativa-a-todos-os-produtos-e-servicos-do-banco/",date:"Jul/2026",published:Date.parse("2026-07-15T12:00:00-03:00")},
+  {category:"Concorrência · Conta PJ",title:"Itaú Empresas leva abertura de conta PJ para jornada conversacional com IA",description:"Jornada de abertura de conta pelo WhatsApp com suporte de IA generativa. Impacto: redução de atrito na aquisição e atendimento de pequenas empresas. Oportunidade Santander: comparar tempo de abertura, coleta documental, conversão e passagem para atendimento humano.",link:"https://www.itau.com.br/relacoes-com-investidores/noticias/itau-empresas-lanca-abertura-de-conta-pj-com-ia-generativa/",date:"Mai/2026",published:Date.parse("2026-05-15T12:00:00-03:00")},
+  {category:"Crédito · Mercado",title:"Crédito bancário desacelera, mas desconto de duplicatas e recebíveis avança",description:"Destaque de análise econômica publicada em 27/11: o crescimento do estoque de crédito perdeu ritmo, enquanto novas operações para empresas avançaram com liderança de desconto de duplicatas e recebíveis. Impacto PJ: maior seletividade e relevância do crédito conectado ao ciclo operacional. Oportunidade: originação baseada em recebíveis e fluxo de caixa, com monitoramento de risco.",link:"https://assets.bradesco/content/dam/bradesco-economiaemdia/staticfiles/economic-highlights/20261127_highlight_credito_pt.pdf",date:"27/11/2026",published:Date.parse("2026-11-27T12:00:00-03:00")}
+ ];
+ let all=[...editorial];
+ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function card(n){return `<article class="card"><div class="meta"><span class="tag">${esc(n.category)}</span><span>${esc(n.date)}</span></div><h3>${esc(n.title)}</h3><p>${esc(n.description)}</p><a href="${esc(n.link)}" target="_blank" rel="noopener">Ler notícia ↗</a></article>`;}
+ function row(n){return `<article class="news"><div class="meta"><span class="tag">${esc(n.category)}</span><br><br>${esc(n.date)}</div><div><h3>${esc(n.title)}</h3><p>${esc(n.description)}</p><a href="${esc(n.link)}" target="_blank" rel="noopener">Acessar fonte ↗</a></div></article>`;}
+ function render(){
+  document.getElementById("count").textContent=all.length;
+  document.getElementById("featured").innerHTML=all.slice(0,3).map(card).join("")||'<div class="card">Não foi possível obter notícias neste momento.</div>';
+  document.getElementById("newsList").innerHTML=all.map(row).join("")||'<div class="card">Sem notícias disponíveis. Tente atualizar novamente.</div>';
+  const innovation=all.filter(n=>/ia|intelig|pix|open finance|crédito|pagamento|agente|tecnolog|fintech|stablecoin/i.test(n.title+" "+n.description));
+  document.getElementById("innovationList").innerHTML=innovation.slice(0,15).map(row).join("")||'<div class="card">Nenhuma notícia de inovação encontrada nesta consulta.</div>';
+  document.getElementById("counter").textContent=all.length+" notícias carregadas";
+ }
+ async function loadFeed([category,url]){
+  const api="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url);
+  const response=await fetch(api,{cache:"no-store"});if(!response.ok)throw new Error("RSS proxy indisponível");
+  const data=await response.json();if(data.status!=="ok")throw new Error(data.message||"Feed indisponível");
+  return (data.items||[]).map(i=>{const d=i.pubDate?new Date(i.pubDate):new Date();return {category,title:i.title||"",description:(i.description||i.content||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,420),link:i.link||"",date:i.pubDate?d.toLocaleDateString("pt-BR"):"Agora",published:d.getTime()};}).filter(i=>i.title&&i.link);
+ }
+ async function refresh(){
+  document.getElementById("updated").textContent="Consultando fontes…";
+  const results=await Promise.allSettled(feeds.map(loadFeed));
+  const live=results.filter(r=>r.status==="fulfilled").flatMap(r=>r.value);
+  const unique=new Map();[...editorial,...live].forEach(n=>{const key=n.link||n.title;if(!unique.has(key))unique.set(key,n);});
+  all=[...unique.values()].sort((a,b)=>(b.published||0)-(a.published||0));render();
+  const ok=results.filter(r=>r.status==="fulfilled").length;
+  document.getElementById("updated").textContent=ok+" de "+feeds.length+" fontes · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  if(!ok)document.getElementById("updated").textContent="Fontes ao vivo indisponíveis · edição-base exibida";
+ }
+ document.getElementById("refresh").addEventListener("click",refresh);
+ document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.toLowerCase();const list=all.filter(n=>(n.category+" "+n.title+" "+n.description).toLowerCase().includes(q));document.getElementById("newsList").innerHTML=list.map(row).join("")||'<div class="card">Nenhum resultado encontrado.</div>';document.getElementById("counter").textContent=list.length+" de "+all.length+" notícias";});
+ render();refresh();setInterval(refresh,30*60*1000);
+})();
+</script>
+</body>
+</html>
